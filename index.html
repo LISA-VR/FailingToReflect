@@ -60,7 +60,11 @@
   <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
   <script defer src="static/js/fontawesome.all.min.js"></script>
   <script defer src="static/js/index.js"></script>
-  
+  <!-- The template colours links like body text; make links in the text sections visible. -->
+  <style>
+    .content a:not(.button), .subtitle a { color: #2563eb !important; text-decoration: underline; }
+    figure figcaption { font-size: 0.9rem; font-style: italic; margin-top: 0.5rem; }
+  </style>
 </head>
 <body>
 
@@ -193,21 +197,9 @@
                 </a>
               </span>
               <span class="link-block">
-                <a href="https://doi.org/10.1109/OJSP.2026.3685574" target="_blank" class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                <a href="https://ieeexplore.ieee.org/ielx8/8782710/11311409/11489163/supp1-3685574.mp4?arnumber=11489163" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-video"></i></span>
                   <span>Supplementary</span>
-                </a>
-              </span>
-              <span class="link-block">
-                <a class="external-link button is-normal is-rounded is-dark" aria-disabled="true" style="cursor: default; opacity: 0.6">
-                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
-                  <span>Poster (Coming Soon)</span>
-                </a>
-              </span>
-              <span class="link-block">
-                <a class="external-link button is-normal is-rounded is-dark" aria-disabled="true" style="cursor: default; opacity: 0.6">
-                  <span class="icon"><i class="fab fa-github"></i></span>
-                  <span>Code (Coming Soon)</span>
                 </a>
               </span>
               </div>
@@ -217,6 +209,22 @@
       </div>
     </div>
   </section>
+
+<!-- Supplementary video -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <video id="supplementary-video" controls muted loop playsinline preload="metadata" style="display: block; max-width: 640px; width: 100%; margin: 0 auto">
+        <source src="https://ieeexplore.ieee.org/ielx8/8782710/11311409/11489163/supp1-3685574.mp4?arnumber=11489163" type="video/mp4">
+      </video>
+      <h2 class="subtitle has-text-centered">
+        Supplementary video: Gaussian Splatting renderings of non-Lambertian scenes.
+        <a href="https://ieeexplore.ieee.org/ielx8/8782710/11311409/11489163/supp1-3685574.mp4?arnumber=11489163" target="_blank">Open the video</a>
+      </h2>
+    </div>
+  </div>
+</section>
+<!-- End supplementary video -->
 
 <!-- Paper abstract -->
 <section class="section hero is-light">
@@ -232,6 +240,91 @@
   </div>
 </section>
 <!-- End paper abstract -->
+
+<!-- Triangulating non-Lambertian objects -->
+<section class="section">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Triangulating Non-Lambertian Objects</h2>
+    <p class="has-text-justified">
+      On a Lambertian (diffuse) surface, every camera sees a feature at the same 3D location, so structure-from-motion and
+      Gaussian densification place primitives on the true surface. On a reflective or refractive surface, the cameras instead
+      see <em>virtual</em> features: reflections and refractions that move non-linearly with the viewpoint and triangulate to
+      locations that are not on the object.
+    </p>
+    <figure class="has-text-centered">
+      <img src="static/images/fig2_triangulation.png" alt="Cameras observing a real feature on a Lambertian surface and virtual features on a non-Lambertian surface" style="max-width: 560px; width: 100%" loading="lazy">
+      <figcaption>Figure 2. Cameras observing (left) a real feature on a Lambertian material and (right) virtual features on a non-Lambertian material.</figcaption>
+    </figure>
+    <p class="has-text-justified">
+      Gaussian Splatting implicitly assumes that (1) correct geometry, including non-Lambertian parts, can be recovered through
+      structure-from-motion and view synthesis, (2) light transport can be approximated with local view-dependent colour
+      primitives, and (3) the correct geometry is the best representation for that light transport. Figure 3 shows how each
+      assumption breaks: (a) each camera pair triangulates a reflected point at a different place, and extra Gaussians are added
+      to hide the conflicts; (b) a surface element only stores what the training cameras saw through it, so intermediate views
+      are blurred interpolations; (c) even with the ground-truth geometry, only the Gaussians where the reflection was visible
+      learn its colour; (d) Gaussians elongate at different depths or become transparent instead of lying flat on the surface.
+    </p>
+    <figure class="has-text-centered">
+      <img src="static/images/fig3_gaussians.png" alt="Four 2D illustrations of Gaussian distributions on a reflective surface" style="width: 100%" loading="lazy">
+      <figcaption>Figure 3. Gaussians on a reflective surface (blue) reflecting a point (red): (a) standard triangulation; (b) refraction of the scene seen through a surface element by three cameras; (c) spherical-harmonics training with a ground-truth point cloud; (d) Gaussians not aligned with the true surface.</figcaption>
+    </figure>
+  </div>
+</section>
+<!-- End triangulating non-Lambertian objects -->
+
+<!-- Compared methods -->
+<section class="section hero is-light">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Compared Methods</h2>
+    <p class="has-text-justified">We evaluate three Gaussian Splatting methods, with the optimisation parameters recommended by their authors:</p>
+    <ul>
+      <li><a href="https://github.com/graphdeco-inria/gaussian-splatting" target="_blank">3D Gaussian Splatting</a> (Kerbl et al.): Gaussians with spherical-harmonics colour.</li>
+      <li><a href="https://github.com/Asparagus15/GaussianShader" target="_blank">GaussianShader</a>: Gaussians with shading functions for reflective surfaces.</li>
+      <li><a href="https://github.com/oppo-us-research/SpacetimeGaussians" target="_blank">SpaceTime Gaussians</a>: Gaussians with features decoded by a small neural network.</li>
+    </ul>
+    <p class="has-text-justified">Each method is run in several configurations, to separate the three failure causes:</p>
+    <ol type="i">
+      <li>the original algorithm, unmodified;</li>
+      <li>initialised with the ground-truth point cloud, with the default optimisation (synthetic scenes);</li>
+      <li>initialised with the ground-truth point cloud, without moving or adding points (3DGS only);</li>
+      <li>a surface light-field parametrisation, with Gaussians on a plane and the view direction in the spherical harmonics (3DGS, planar scenes);</li>
+      <li>3DGS with a fourth spherical-harmonics degree.</li>
+    </ol>
+  </div>
+</section>
+<!-- End compared methods -->
+
+<!-- Results -->
+<section class="section">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 has-text-centered">Results</h2>
+
+    <h3 class="title is-4">Spherical Harmonics</h3>
+    <p class="has-text-justified">
+      With the geometry held fixed, we split the learned spherical harmonics into their degrees. Higher degrees should
+      concentrate on the non-Lambertian objects, but most of the colour, even on the glass torus, ends up in the constant
+      degree-0 term. The higher degrees also gather around depth and colour edges of Lambertian objects. Adding a fourth degree
+      barely improves the images and worsens the geometry.
+    </p>
+    <figure class="has-text-centered">
+      <img src="static/images/fig7_spherical_harmonics.png" alt="Spherical harmonics degrees of 3DGS on the Magritte torus" style="width: 100%" loading="lazy">
+      <figcaption>Figure 7. Spherical-harmonics distribution of 3DGS (Kerbl et al. implementation, top) and of 3DGS with a fourth degree (bottom).</figcaption>
+    </figure>
+
+    <h3 class="title is-4">Geometry</h3>
+    <p class="has-text-justified">
+      None of the methods recovers the glass torus. Its interior appears empty in the depth maps and the refraction is placed
+      behind the object; cross-sections show points scattered in front of and behind the torus instead of on its surface.
+      Initialising with the ground-truth geometry does not help: points drift toward the virtual features, so the true surface is
+      not a stable optimum. When the same objects are made Lambertian, the geometry errors largely disappear.
+    </p>
+    <figure class="has-text-centered">
+      <img src="static/images/fig6_geometry.png" alt="Depth maps, point-cloud slices and point-to-mesh distances on the Magritte torus" style="max-width: 640px; width: 100%" loading="lazy">
+      <figcaption>Figure 6. Depth maps (top), point-cloud slices (middle) and point-to-mesh distance (bottom) for the unmodified methods on the Magritte dataset.</figcaption>
+    </figure>
+  </div>
+</section>
+<!-- End results -->
 
 <!-- Acknowledgments -->
 <section class="section" id="Acknowledgments">
